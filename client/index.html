@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>DB Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+<style>
+
+/* Фон с анимированным градиентом */
+body{
+    margin:0;
+    padding:0;
+    font-family: 'Orbitron', sans-serif;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background: linear-gradient(135deg, #0f172a, #1e293b, #0f172a, #1e293b);
+    background-size: 400% 400%;
+    animation: gradientMove 15s ease infinite;
+    color:#e0f2fe;
+}
+
+@keyframes gradientMove {
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+}
+
+/* Частицы */
+canvas{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    z-index:-1;
+}
+
+/* Карточка */
+.container{
+    text-align:center;
+    background:rgba(0,0,0,0.25);
+    padding:40px;
+    border-radius:20px;
+    backdrop-filter:blur(12px);
+    box-shadow:0 10px 25px rgba(0,0,0,0.5);
+    width:420px;
+}
+
+/* Заголовок */
+h1{
+    margin-bottom:25px;
+    font-size:32px;
+    letter-spacing:2px;
+    background: linear-gradient(90deg, #38bdf8, #0ea5e9, #6366f1);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: glow 2s ease-in-out infinite alternate;
+    text-align:center;
+}
+
+@keyframes glow{
+    0%{ text-shadow: 0 0 5px #38bdf8, 0 0 10px #38bdf8; }
+    50%{ text-shadow: 0 0 15px #0ea5e9, 0 0 30px #0ea5e9; }
+    100%{ text-shadow: 0 0 20px #6366f1, 0 0 40px #6366f1; }
+}
+
+/* Кнопка супер-анимированная */
+button{
+    padding:14px 30px;
+    margin:5px;
+    border:none;
+    border-radius:12px;
+    background: linear-gradient(90deg, #38bdf8, #0ea5e9, #6366f1);
+    color:white;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4), 0 0 10px rgba(56,189,248,0.5);
+    position: relative;
+    overflow: hidden;
+}
+
+button::before{
+    content:"";
+    position:absolute;
+    top:-50%;
+    left:-50%;
+    width:200%;
+    height:200%;
+    background: rgba(255,255,255,0.05);
+    pointer-events: none;
+    transform: rotate(45deg);
+    transition: all 0.5s ease;
+}
+
+button:hover::before{
+    top: -20%;
+    left: -20%;
+}
+
+button:hover{
+    transform: scale(1.08);
+    box-shadow: 0 6px 25px rgba(0,0,0,0.5), 0 0 20px rgba(56,189,248,0.7);
+}
+
+button::after{
+    content:"";
+    position:absolute;
+    top:0;
+    left:-100%;
+    width:100%;
+    height:100%;
+    background:rgba(255,255,255,0.2);
+    transform: skewX(-20deg);
+    transition: all 0.5s ease;
+}
+
+button:hover::after{
+    left:100%;
+}
+
+/* Результат API */
+#result{
+    margin-top:20px;
+    font-size:16px;
+    min-height:28px;
+    background:rgba(255,255,255,0.1);
+    padding:12px;
+    border-radius:8px;
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.4);
+    color:#f0f9ff;
+    word-break: break-word;
+}
+
+</style>
+</head>
+
+<body>
+
+<canvas id="bg"></canvas>
+
+<div class="container">
+
+<h1>DB Dashboard</h1>
+
+<button onclick="getVersion()">Получить версию SQL</button>
+
+<div id="result">Ответ появится здесь</div>
+
+</div>
+
+<script>
+// API call
+async function getVersion(){
+    try{
+        const res = await fetch("/api/db/version")
+        const text = await res.text()
+        document.getElementById("result").innerText = text
+    }
+    catch(e){
+        document.getElementById("result").innerText = "Ошибка подключения к API"
+    }
+}
+
+// particles background
+const canvas = document.getElementById("bg")
+const ctx = canvas.getContext("2d")
+
+canvas.width = window.innerWidth
+canvas.height = window.innerHeight
+
+let particles=[]
+
+for(let i=0;i<120;i++){
+    particles.push({
+        x:Math.random()*canvas.width,
+        y:Math.random()*canvas.height,
+        vx:(Math.random()-0.5)*0.6,
+        vy:(Math.random()-0.5)*0.6,
+        size:Math.random()*2+1
+    })
+}
+
+function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height)
+    ctx.fillStyle="#38bdf8"
+    particles.forEach(p=>{
+        p.x+=p.vx
+        p.y+=p.vy
+        if(p.x<0||p.x>canvas.width) p.vx*=-1
+        if(p.y<0||p.y>canvas.height) p.vy*=-1
+        ctx.beginPath()
+        ctx.arc(p.x,p.y,p.size,0,Math.PI*2)
+        ctx.fill()
+    })
+    requestAnimationFrame(draw)
+}
+
+draw()
+
+</script>
+
+</body>
+</html>
